@@ -1,11 +1,19 @@
 # JayAgent-MarketAssistant 实施进度、当前阶段与优化路线
 
-> 更新日期：2026-11-02  
+> 更新日期：2026-12-14
 > 项目目录：`D:\JayAgent\JayAgent-MarketAssistant`  
 > 当前版本：`0.7.0-m4-rc1`
 > 当前定位：面向电商售后场景的多租户市场 Agent 单机试点
 
 ## 一、结论摘要
+
+### M4 本地技术验证进展（2026-12-14）
+
+- 已启动独立 `jayagent-marketassistant-m4` Compose，主库迁移至 `20261102_0020`；5 名匿名客户、30 张仿真订单重复 Seed 后内容哈希不变。
+- M4 独立库中的 `bge-m3-v11` 已完成 calibration 80/80、Gold 100/100、holdout 60/60，误答、旧版本、跨租户和 ACL 泄漏均为 0；索引覆盖率 100%，当前为 active。M3 历史环境的 v10 结论不变；M4 新库的 v10 因错误地将端到端延迟按数据库 500ms 门槛判定而被拒绝，保留审计记录。
+- 本地 HTTPS API 就绪、Keycloak OIDC 发现端点可访问；后端非集成 120 项、M4 专项 5 项、前端 2 项及构建通过。准入脚本的依赖审计发现 Python `orjson` 上游尚无修复版本，故**完整准入仍未通过**；客户端第二设备和真实 OIDC 业务链路仍待验证。
+- `pilot_release=0`、`pilot_participant=0`；参与者尚未同意，未冻结版本、未分配现场任务，现有技术测试不能算作试点会话。详见 `docs/M4_PILOT_ENVIRONMENT_EXECUTION.md`。
+
 
 项目已经形成可重复启动、可故障演练、可浏览器验收的 M3 单机试点准入包，但还不能称为生产完成。
 

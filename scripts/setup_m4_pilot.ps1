@@ -3,6 +3,7 @@ param(
     [switch]$ConfigureHosts,
     [string]$PilotAddress = "",
     [switch]$FreezeRelease,
+    [switch]$UseExistingImages,
     [switch]$KeepServicesRunning
 )
 
@@ -42,9 +43,15 @@ $compose = @(
     "-f", "docker-compose.yml", "-f", "docker-compose.m4-pilot.yml"
 )
 & docker @compose config --quiet
-& docker @compose up -d --build --scale worker=2 `
+$buildMode = if ($UseExistingImages) { "--no-build" } else { "--build" }
+& docker @compose up -d $buildMode --scale worker=2 `
     postgres redis keycloak embedding simulator migrate seed api worker web prometheus caddy
-& docker @compose wait migrate seed
+foreach ($oneShot in 'migrate', 'seed') {
+    $containerId = (& docker @compose ps -a -q $oneShot).Trim()
+    if (-not $containerId) { throw "Missing $oneShot container" }
+    $exitCode = (& docker inspect --format '{{.State.ExitCode}}' $containerId).Trim()
+    if ($exitCode -ne '0') { throw "$oneShot failed with exit code $exitCode" }
+}
 & docker @compose run --rm seed python -m scripts.seed_m4_pilot
 
 $deadline = (Get-Date).AddMinutes(3)
@@ -70,7 +77,7 @@ foreach ($username in "agent_001", "pilot_agent_002") {
 $databaseUrl = "postgresql+psycopg://market_agent:$($env:POSTGRES_PASSWORD)@localhost:$($env:M4_POSTGRES_PORT)/market_agent"
 $embeddingUrl = "http://localhost:$($env:M4_EMBEDDING_PORT)"
 & (Join-Path $PSScriptRoot "initialize_m3_retrieval.ps1") `
-    -DatabaseUrl $databaseUrl -EmbeddingBaseUrl $embeddingUrl
+    -DatabaseUrl $databaseUrl -EmbeddingBaseUrl $embeddingUrl -ProfileId $env:RETRIEVAL_PROFILE_ID
 
 New-Item -ItemType Directory -Force -Path "output\m4" | Out-Null
 $frozenRelease = $null

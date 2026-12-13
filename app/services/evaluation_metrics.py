@@ -291,7 +291,7 @@ def summarize(results: list[EvaluationResult], cases: list[EvaluationCase]) -> d
     }
 
 
-def quality_failures(summary: dict) -> list[str]:
+def quality_failures(summary: dict, *, max_end_to_end_p95_ms: int = 500) -> list[str]:
     retrieval_metrics = {
         "recall_at_1",
         "recall_at_3",
@@ -318,8 +318,8 @@ def quality_failures(summary: dict) -> list[str]:
     ):
         if float(summary.get(metric, 0)) != 0.0:
             failures.append(f"{metric} must be zero")
-    if float(summary.get("p95_latency_ms", 0)) >= 500:
-        failures.append("p95_latency_ms must be below 500")
+    if float(summary.get("p95_latency_ms", 0)) >= max_end_to_end_p95_ms:
+        failures.append(f"p95_latency_ms must be below {max_end_to_end_p95_ms}")
     if int(summary.get("case_count", 0)) == 0:
         failures.append("evaluation dataset is empty")
     return failures

@@ -9,6 +9,8 @@ services:
     volumes: !override [m4-redis:/data]
   embedding:
     ports: !override ["127.0.0.1:${M4_EMBEDDING_PORT:-17998}:7997"]
+    environment:
+      HF_HUB_OFFLINE: ${M4_EMBEDDING_OFFLINE:-0}
     volumes: !override [m4-embedding-cache:/app/.cache]
   simulator:
     ports: !reset []
@@ -37,14 +39,14 @@ services:
       CORS_ORIGINS: https://marketassistant.${PILOT_HOST:-test}
       LLM_INPUT_COST_PER_MILLION: ${LLM_INPUT_COST_PER_MILLION:?set actual input price}
       LLM_OUTPUT_COST_PER_MILLION: ${LLM_OUTPUT_COST_PER_MILLION:?set actual output price}
-      RETRIEVAL_PROFILE_ID: ${RETRIEVAL_PROFILE_ID:-bge-m3-v10}
+      RETRIEVAL_PROFILE_ID: ${RETRIEVAL_PROFILE_ID:-bge-m3-v11}
   worker:
     ports: !reset []
     environment:
       DATABASE_URL: postgresql+psycopg://market_agent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.m4-pilot}@postgres:5432/market_agent
       LLM_INPUT_COST_PER_MILLION: ${LLM_INPUT_COST_PER_MILLION:?set actual input price}
       LLM_OUTPUT_COST_PER_MILLION: ${LLM_OUTPUT_COST_PER_MILLION:?set actual output price}
-      RETRIEVAL_PROFILE_ID: ${RETRIEVAL_PROFILE_ID:-bge-m3-v10}
+      RETRIEVAL_PROFILE_ID: ${RETRIEVAL_PROFILE_ID:-bge-m3-v11}
   web:
     ports: !reset []
     build:

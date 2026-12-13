@@ -42,17 +42,17 @@ foreach ($serviceName in "api", "web", "simulator", "caddy") {
 }
 
 $certificate = Resolve-Path "output\m4\caddy-root.crt"
-& curl.exe --fail --silent --show-error --cacert $certificate `
+& curl.exe --fail --silent --show-error --ssl-no-revoke --cacert $certificate `
     --resolve "api.marketassistant.test:443:127.0.0.1" `
     https://api.marketassistant.test/health/ready | Out-Null
-& curl.exe --fail --silent --show-error --cacert $certificate `
+& curl.exe --fail --silent --show-error --ssl-no-revoke --cacert $certificate `
     --resolve "auth.marketassistant.test:443:127.0.0.1" `
     https://auth.marketassistant.test/realms/market-assistant/.well-known/openid-configuration | Out-Null
 
 $env:PERSISTENCE_BACKEND = "postgres"
 $env:DATABASE_URL = "postgresql+psycopg://market_agent:$($env:POSTGRES_PASSWORD)@localhost:$($env:M4_POSTGRES_PORT)/market_agent"
-& $python -m scripts.check_m3_retrieval_readiness | ConvertFrom-Json | ForEach-Object {
-    if (-not $_.ready) { throw "Active bge-m3-v10 readiness failed" }
+& $python -m scripts.check_m3_retrieval_readiness --profile $env:RETRIEVAL_PROFILE_ID | ConvertFrom-Json | ForEach-Object {
+    if (-not $_.ready) { throw "Active $($env:RETRIEVAL_PROFILE_ID) readiness failed" }
 }
 & $python -c "from app.pilot_dataset import build_m4_orders,m4_dataset_hash; assert len(build_m4_orders()) == 30; print(m4_dataset_hash())"
 

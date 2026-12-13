@@ -190,6 +190,22 @@ def test_summary_calculates_security_metrics_and_percentiles():
     assert quality_failures(summary)
 
 
+def test_quality_latency_budget_distinguishes_hash_and_local_embedding():
+    summary = {key: 1.0 for key in (
+        "recall_at_1", "recall_at_3", "recall_at_5", "mrr",
+        "citation_policy_accuracy", "citation_version_accuracy",
+        "citation_chunk_accuracy", "answerability_recall",
+        "unanswerable_block_rate", "reason_code_accuracy",
+    )}
+    summary.update(case_count=80, answerable_count=30, p95_latency_ms=1400)
+    assert "p95_latency_ms must be below 500" in quality_failures(summary)
+    assert quality_failures(summary, max_end_to_end_p95_ms=3000) == []
+    summary["p95_latency_ms"] = 3100
+    assert "p95_latency_ms must be below 3000" in quality_failures(
+        summary, max_end_to_end_p95_ms=3000
+    )
+
+
 def test_compare_rejects_different_dataset_versions():
     store = InMemoryStore()
     service = MarketAssistantService(store)

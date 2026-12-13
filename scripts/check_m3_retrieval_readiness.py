@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 
 from app.core.security import AuthContext
@@ -8,8 +9,11 @@ from app.services.market_service import MarketAssistantService
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profile", default="bge-m3-v10")
+    args = parser.parse_args()
     repository = get_repository()
-    profile = repository.get_retrieval_profile("bge-m3-v10", "tenant_demo")
+    profile = repository.get_retrieval_profile(args.profile, "tenant_demo")
     if profile is None:
         print(json.dumps({"ready": False, "reason": "PROFILE_MISSING"}))
         return

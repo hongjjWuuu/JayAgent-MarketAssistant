@@ -55,7 +55,12 @@ class EvaluationService:
             results.append(evaluate_case(tenant_id, run_id, case, decision, snapshot))
         self.repository.save_evaluation_results(results)
         run.summary = summarize(results, cases)
-        run.quality_failures = quality_failures(run.summary)
+        # The summary includes embedding RPC and Gate time. DB-only latency is
+        # measured separately by the 10,000-chunk performance benchmark.
+        end_to_end_budget_ms = 3000 if profile and profile.provider != "hash" else 500
+        run.quality_failures = quality_failures(
+            run.summary, max_end_to_end_p95_ms=end_to_end_budget_ms
+        )
         run.quality_status = "passed" if not run.quality_failures else "failed"
         run.status = "completed"
         run.completed_at = utc_now()
