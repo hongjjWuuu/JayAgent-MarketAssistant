@@ -8,6 +8,7 @@ services:
     ports: !reset []
     volumes: !override [m4-redis:/data]
   embedding:
+    command: v2 --engine torch --model-id BAAI/bge-m3 --batch-size 4 --port 7997
     ports: !override ["127.0.0.1:${M4_EMBEDDING_PORT:-17998}:7997"]
     environment:
       HF_HUB_OFFLINE: ${M4_EMBEDDING_OFFLINE:-0}
