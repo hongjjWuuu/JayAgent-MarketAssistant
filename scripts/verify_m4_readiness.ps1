@@ -19,6 +19,10 @@ $compose = @(
 )
 
 & docker @compose config --quiet
+$embeddingContainer = (& docker @compose ps -q embedding).Trim()
+if (-not $embeddingContainer) { throw "M4 embedding container is missing" }
+$embeddingHealth = (& docker inspect --format '{{.State.Health.Status}}' $embeddingContainer).Trim()
+if ($embeddingHealth -ne "healthy") { throw "M4 embedding is $embeddingHealth; wait for model startup before readiness verification" }
 & $python -m ruff check app simulator tests scripts alembic
 & $python -m scripts.scan_repository_secrets
 & $python -m pip_audit --local --skip-editable
@@ -57,6 +61,12 @@ $env:DATABASE_URL = "postgresql+psycopg://market_agent:$($env:POSTGRES_PASSWORD)
 & $python -c "from app.pilot_dataset import build_m4_orders,m4_dataset_hash; assert len(build_m4_orders()) == 30; print(m4_dataset_hash())"
 
 if ($RunLiveDeepSeekSmoke) {
-    & (Join-Path $PSScriptRoot "verify_week5.ps1") -RunLiveDeepSeekSmoke
+    if (-not $env:LLM_API_KEY) { throw "LLM_API_KEY is required for the M4 live smoke" }
+    $env:EMBEDDING_PROVIDER = "openai_compatible"
+    $env:EMBEDDING_BASE_URL = "http://127.0.0.1:$($env:M4_EMBEDDING_PORT)"
+    $env:EMBEDDING_MODEL = "BAAI/bge-m3"
+    $env:EMBEDDING_DIMENSION = "1024"
+    & $python -m scripts.seed_week5_scenarios_v3
+    & $python -m scripts.run_week5_agent_evaluation --provider configured --split live_smoke --dataset-version v3
 }
 Write-Host "M4 readiness verification passed." -ForegroundColor Green

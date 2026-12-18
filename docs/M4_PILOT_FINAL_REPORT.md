@@ -6,7 +6,7 @@
 
 - Release：`v0.7.0-m4-rc1`
 - 数据集：`m4_pilot/v1`
-- Retrieval Profile：`bge-m3-v10`
+- Retrieval Profile：M4 独立库当前为 `bge-m3-v11`；实际试点版本以未来冻结的 `pilot_release` 为准
 - 数据库 Head：`20261102_0020`
 - Git SHA / 镜像摘要 / 模型 / Prompt /政策哈希：由 `pilot_release` 冻结记录提供
 

@@ -4,8 +4,8 @@ ARG VITE_AUTH_MODE=oidc
 ARG VITE_API_URL=http://localhost:8000
 ARG VITE_KEYCLOAK_URL=http://localhost:8080
 ENV VITE_AUTH_MODE=$VITE_AUTH_MODE VITE_API_URL=$VITE_API_URL VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
 RUN npm run build
 FROM nginx:1.27-alpine

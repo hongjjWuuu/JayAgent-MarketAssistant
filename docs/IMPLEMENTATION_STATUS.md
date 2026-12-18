@@ -1,11 +1,19 @@
 # JayAgent-MarketAssistant 实施进度、当前阶段与优化路线
 
-> 更新日期：2026-12-14
+> 更新日期：2026-12-18
 > 项目目录：`D:\JayAgent\JayAgent-MarketAssistant`  
 > 当前版本：`0.7.0-m4-rc1`
 > 当前定位：面向电商售后场景的多租户市场 Agent 单机试点
 
 ## 一、结论摘要
+
+### M4 准入修复进展（2026-12-18）
+
+- Embedding 本次冷启动约 11 分钟后达到 healthy，`/health` 返回成功；当前 2 CPU、4 GiB 配额下启动慢，需在重复冷启动中确认稳定性。准入脚本现会检查 Embedding 健康状态。
+- 前端 Vite 升级至 6.4.6，`npm audit` 为 0，测试 2/2 与构建通过；M4 Web 镜像改用 `npm ci` 并已重建。
+- M4 真实模型 Smoke 已改为直连 M4 数据库与 Embedding，不再调用会启动普通 Compose 的 Week 5 脚本。受 Python 安全审计阻断，本轮尚未执行该 Smoke。
+- `pip-audit` 仍报告 `orjson 3.13.0` 的 4 项公告；Docker Scout 当前要求登录，镜像安全门禁未完成。M4 完整准入仍未通过，现场 Release 尚未冻结。
+
 
 ### M4 本地技术验证进展（2026-12-14）
 
