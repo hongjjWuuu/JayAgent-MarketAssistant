@@ -1,11 +1,15 @@
 # JayAgent-MarketAssistant 实施进度、当前阶段与优化路线
 
-> 更新日期：2026-12-18
+> 更新日期：2026-12-22
 > 项目目录：`D:\JayAgent\JayAgent-MarketAssistant`  
 > 当前版本：`0.7.0-m4-rc1`
 > 当前定位：面向电商售后场景的多租户市场 Agent 单机试点
 
 ## 一、结论摘要
+
+### M4 最新阶段核查（2026-12-22）
+
+M4 独立 Compose 当前运行，Embedding 冷启动后为 healthy，主库位于 `20261102_0020`。只读核查确认 `pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot` 和 `conversation` 均为 0。当前仍处于 **M4 准入未通过、现场采样未开始**；完整安全门禁、M4 真实模型 Smoke、第二台设备链路和参与者同意均待完成。阶段判断、证据范围和下一步安排见 [M4 当前阶段与执行安排](M4_CURRENT_STAGE_AND_EXECUTION_PLAN.md)。
 
 ### M4 准入修复进展（2026-12-18）
 
