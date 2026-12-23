@@ -8,17 +8,17 @@
 
 项目已有订单与物流查询、带政策版本和证据的回答、待确认售后建单、人工接管、租户隔离、OIDC、持久化 Worker、幂等写入及对账。M3 的技术验收已有记录。M4 使用独立 `jayagent-marketassistant-m4` Compose、高保真仿真数据和局域网 HTTPS，不把普通开发环境的会话计入试点。
 
-| 项目 | 当前证据 | 判断 |
-| --- | --- | --- |
-| M4 服务 | 2026-12-22 只读核查：API、PostgreSQL、Redis、双 Worker、Web、Keycloak、Simulator、Prometheus、Caddy 均运行；Embedding 冷启动后为 healthy | 本机环境可用于后续准入验证 |
-| 主库与试点事实 | Alembic `20261102_0020`；`pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot`、`conversation` 均为 **0** | 没有未记录的现场试点结果 |
-| 仿真数据与检索 | 最近一次记录：5 名匿名客户、30 张订单；M4 独立库 `bge-m3-v11` active，三组质量集分别为 80/80、100/100、60/60 | 属于本机技术验证，不是参与者体验证据 |
-| Embedding 冷启动 | 2026-12-18 记录：M4 批量 4 两次冷启动分别 146 秒、124 秒，实际返回 1024 维向量；2026-12-22 容器健康状态为 healthy | 冷启动可恢复；并发性能仍需现场观测 |
-| 后端与前端 | 最近一次记录：Ruff、后端非集成 120 项、M4 专项 5 项、前端 2 项及构建通过；`npm audit` 为 0 | 这些结果不能替代完整准入复跑 |
-| Python 依赖审计 | 2026-12-18 `pip-audit` 报告 `orjson 3.13.0` 四项公告；本地安装链显示直接依赖它的是 `langgraph-sdk` 和 `langsmith` | 完整准入脚本在此停止；需重新核查修复状态 |
-| 镜像安全扫描 | 2026-12-18 Docker Scout 因未登录 Docker ID 未完成实际运行镜像扫描 | 发布门禁缺证据 |
-| 真实模型与第二设备 | M4 独立库的 DeepSeek Smoke 尚未运行；第二台设备的 HTTPS/OIDC 客户及客服链路尚无记录 | 不具备冻结 Release 的技术证据 |
-| 参与者与现场样本 | 参与者尚未明确同意；Release、正式会话和反馈数均为 0 | M4 状态保持 `PENDING` |
+| 项目            | 当前证据                                                                                                                                                 | 判断                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| M4 服务         | 2026-12-22 只读核查：API、PostgreSQL、Redis、双 Worker、Web、Keycloak、Simulator、Prometheus、Caddy 均运行；Embedding 冷启动后为 healthy                                    | 本机环境可用于后续准入验证        |
+| 主库与试点事实       | Alembic `20261102_0020`；`pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot`、`conversation` 均为 **0** | 没有未记录的现场试点结果         |
+| 仿真数据与检索       | 最近一次记录：5 名匿名客户、30 张订单；M4 独立库 `bge-m3-v11` active，三组质量集分别为 80/80、100/100、60/60                                                                        | 属于本机技术验证，不是参与者体验证据   |
+| Embedding 冷启动 | 2026-12-18 记录：M4 批量 4 两次冷启动分别 146 秒、124 秒，实际返回 1024 维向量；2026-12-22 容器健康状态为 healthy                                                                   | 冷启动可恢复；并发性能仍需现场观测    |
+| 后端与前端         | 最近一次记录：Ruff、后端非集成 120 项、M4 专项 5 项、前端 2 项及构建通过；`npm audit` 为 0                                                                                        | 这些结果不能替代完整准入复跑       |
+| Python 依赖审计   | 2026-12-18 `pip-audit` 报告 `orjson 3.13.0` 四项公告；本地安装链显示直接依赖它的是 `langgraph-sdk` 和 `langsmith`                                                          | 完整准入脚本在此停止；需重新核查修复状态 |
+| 镜像安全扫描        | 2026-12-18 Docker Scout 因未登录 Docker ID 未完成实际运行镜像扫描                                                                                                   | 发布门禁缺证据              |
+| 真实模型与第二设备     | M4 独立库的 DeepSeek Smoke 尚未运行；第二台设备的 HTTPS/OIDC 客户及客服链路尚无记录                                                                                            | 不具备冻结 Release 的技术证据  |
+| 参与者与现场样本      | 参与者尚未明确同意；Release、正式会话和反馈数均为 0                                                                                                                       | M4 状态保持 `PENDING`    |
 
 上述“最近一次记录”是历史验收结果；只有本节明确标为 2026-12-22 的项目来自本次只读核查。当前容器运行并不代表准入脚本已通过。
 
