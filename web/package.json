@@ -23,7 +23,7 @@
     "@playwright/test": "^1.52.0",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "jsdom": "^26.1.0",
+    "jsdom": "29.1.1",
     "vitest": "^5.0.5"
   }
 }

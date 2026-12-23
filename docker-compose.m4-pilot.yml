@@ -22,7 +22,7 @@ services:
     ports: !reset []
     environment:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env.m4-pilot}
-      KC_HOSTNAME: https://auth.${PILOT_HOST:-test}
+      KC_HOSTNAME: https://auth.marketassistant.${PILOT_HOST:-test}
       KC_HTTP_ENABLED: "true"
       KC_PROXY_HEADERS: xforwarded
   migrate:
@@ -35,7 +35,7 @@ services:
     ports: !reset []
     environment:
       DATABASE_URL: postgresql+psycopg://market_agent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.m4-pilot}@postgres:5432/market_agent
-      OIDC_ISSUER: https://auth.${PILOT_HOST:-test}/realms/market-assistant
+      OIDC_ISSUER: https://auth.marketassistant.${PILOT_HOST:-test}/realms/market-assistant
       OIDC_JWKS_URL: http://keycloak:8080/realms/market-assistant/protocol/openid-connect/certs
       CORS_ORIGINS: https://marketassistant.${PILOT_HOST:-test}
       LLM_INPUT_COST_PER_MILLION: ${LLM_INPUT_COST_PER_MILLION:?set actual input price}
@@ -54,8 +54,8 @@ services:
       context: ./web
       args:
         VITE_AUTH_MODE: oidc
-        VITE_API_URL: https://api.${PILOT_HOST:-test}
-        VITE_KEYCLOAK_URL: https://auth.${PILOT_HOST:-test}
+        VITE_API_URL: https://api.marketassistant.${PILOT_HOST:-test}
+        VITE_KEYCLOAK_URL: https://auth.marketassistant.${PILOT_HOST:-test}
   prometheus:
     ports: !reset []
     volumes: !override
