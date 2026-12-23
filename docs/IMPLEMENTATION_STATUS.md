@@ -1,13 +1,19 @@
 # JayAgent-MarketAssistant 实施进度、当前阶段与优化路线
 
-> 更新日期：2026-12-22
+> 更新日期：2026-12-23
 > 项目目录：`D:\JayAgent\JayAgent-MarketAssistant`  
 > 当前版本：`0.7.0-m4-rc1`
 > 当前定位：面向电商售后场景的多租户市场 Agent 单机试点
 
 ## 一、结论摘要
 
-### M4 最新阶段核查（2026-12-22）
+### M4 真实模型复验（2026-12-23）
+
+历史 M4 DeepSeek Smoke 13/20 的 7 条失败已定位到评测在宿主机运行、无法解析 Compose 内部 `simulator` 地址。评测改在 M4 Worker 容器内执行，冻结的 `week5_agent/v3` 复验得到 Fake 80/80、真实 DeepSeek 20/20，质量状态均为 `passed`；Simulator 工单和主库 ActionExecution 前后数量均未增加。详见 [M4 DeepSeek Smoke 执行记录](M4_DEEPSEEK_SMOKE_EXECUTION_2026-12-23.md)。
+
+这完成了真实模型技术门禁的单独复验。Python `orjson` 依赖审计、Docker Scout、第二台设备、参与者同意和完整准入脚本仍待完成，**M4 继续 `PENDING`，现场 Release 尚未冻结**。
+
+### M4 历史阶段核查（2026-12-22）
 
 M4 独立 Compose 当前运行，Embedding 冷启动后为 healthy，主库位于 `20261102_0020`。只读核查确认 `pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot` 和 `conversation` 均为 0。当前仍处于 **M4 准入未通过、现场采样未开始**；完整安全门禁、M4 真实模型 Smoke、第二台设备链路和参与者同意均待完成。阶段判断、证据范围和下一步安排见 [M4 当前阶段与执行安排](M4_CURRENT_STAGE_AND_EXECUTION_PLAN.md)。
 
