@@ -35,15 +35,7 @@ try {
     npm audit --audit-level=high
 } finally { Pop-Location }
 
-foreach ($serviceName in "api", "web", "simulator", "caddy") {
-    $containerId = (& docker @compose ps -q $serviceName).Trim()
-    if (-not $containerId) { throw "Cannot scan missing service image: $serviceName" }
-    $imageId = (& docker inspect --format '{{.Image}}' $containerId).Trim()
-    # Gate on actionable application-layer CVEs. A full non-blocking report is
-    # still emitted so unfixed base-image findings remain visible in evidence.
-    & docker scout cves --ignore-base --only-fixed --only-severity critical,high --exit-code $imageId
-    & docker scout cves --only-severity critical,high $imageId
-}
+& .\scripts\scan_m4_images.ps1
 
 $certificate = Resolve-Path "output\m4\caddy-root.crt"
 & curl.exe --fail --silent --show-error --ssl-no-revoke --cacert $certificate `

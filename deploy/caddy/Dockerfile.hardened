@@ -1,4 +1,4 @@
-FROM golang:1.26.9-alpine AS builder
+FROM golang:1.26.12-alpine AS builder
 
 ARG CADDY_VERSION=v2.11.7
 
@@ -6,8 +6,9 @@ RUN apk add --no-cache ca-certificates git
 WORKDIR /src
 RUN go mod init market-assistant-caddy \
     && go get github.com/caddyserver/caddy/v2/cmd/caddy@${CADDY_VERSION} \
-    && go get golang.org/x/net@v0.60.0 \
+    && go get golang.org/x/net@v0.64.0 \
     && go get github.com/go-jose/go-jose/v4@v4.1.6 \
+    && go get github.com/klauspost/compress@v1.20.2 \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/caddy github.com/caddyserver/caddy/v2/cmd/caddy
 
 FROM alpine:3.23

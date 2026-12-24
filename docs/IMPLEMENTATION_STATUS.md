@@ -7,11 +7,17 @@
 
 ## 一、结论摘要
 
+### M4 镜像安全复验（2026-12-24）
+
+已对独立 M4 正在运行的 API、Web、Simulator 与 Caddy 实际镜像 ID 完成 Docker Scout 门禁及完整扫描。旧 Caddy 镜像门禁发现 7 项 High；更新 Go 1.26.12、`x/net` v0.64.0 与 `compress` v1.20.2 后构建 `m4-rc2`，新镜像及其余三个镜像的可修复非基础层 Critical/High 门禁均为 0。完整扫描仍记录基础层及未修复项，不能解释为整个镜像零漏洞。原始报告见 `output/m4/scout/20261223T153140Z/`，可追踪执行记录见 [M4 Docker Scout 扫描记录](M4_DOCKER_SCOUT_EXECUTION_2026-12-24.md)。
+
+Caddy 切换后 M4 其他常驻服务曾同时停止；使用原有数据卷恢复验证所需服务后，Web、API 和 Keycloak 三个 HTTPS 入口均返回 200。第二台设备上的客户与客服 OIDC 业务链路仍待验证。Python `orjson` 审计、参与者同意和完整准入仍未通过，**M4 保持 `PENDING`，现场 Release 未冻结**。
+
 ### M4 真实模型复验（2026-12-23）
 
 历史 M4 DeepSeek Smoke 13/20 的 7 条失败已定位到评测在宿主机运行、无法解析 Compose 内部 `simulator` 地址。评测改在 M4 Worker 容器内执行，冻结的 `week5_agent/v3` 复验得到 Fake 80/80、真实 DeepSeek 20/20，质量状态均为 `passed`；Simulator 工单和主库 ActionExecution 前后数量均未增加。详见 [M4 DeepSeek Smoke 执行记录](M4_DEEPSEEK_SMOKE_EXECUTION_2026-12-23.md)。
 
-这完成了真实模型技术门禁的单独复验。Python `orjson` 依赖审计、Docker Scout、第二台设备、参与者同意和完整准入脚本仍待完成，**M4 继续 `PENDING`，现场 Release 尚未冻结**。
+这完成了真实模型技术门禁的单独复验。当时 Python `orjson` 依赖审计、Docker Scout、第二台设备、参与者同意和完整准入脚本仍待完成；Docker Scout 的后续复验见上节。
 
 ### M4 历史阶段核查（2026-12-22）
 
@@ -737,7 +743,7 @@ request_id
 - [x] 完成匿名、反馈脱敏、14/30/90 天留存、停止与回滚说明；
 - [x] 新增 Alembic `20261102_0020` 与试点证据表；
 - [x] 新增 Caddy 局域网 HTTPS、客户端证书/hosts 配置和隔离 M4 Compose；
-- [x] 使用 Go 1.26.9 与修复依赖构建加固 Caddy，候选应用镜像可修复 Critical/High 扫描均为 0；
+- [x] 使用 Go 1.26.12、`x/net` v0.64.0 和 `compress` v1.20.2 重建 M4 Caddy；四个运行镜像的可修复非基础层 Critical/High 门禁均为 0，并保留完整扫描报告；
 - [x] 新增 setup/readiness/daily snapshot/close 一键脚本；
 - [ ] 执行第一轮用户任务并记录逐步骤结果；
 - [ ] 执行第一轮客服接管并统计重复询问与上下文完整率；
