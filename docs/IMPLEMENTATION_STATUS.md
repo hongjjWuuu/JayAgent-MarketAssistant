@@ -9,19 +9,19 @@
 
 ### M4 镜像安全复验（2026-12-24）
 
-已对独立 M4 正在运行的 API、Web、Simulator 与 Caddy 实际镜像 ID 完成 Docker Scout 门禁及完整扫描。旧 Caddy 镜像门禁发现 7 项 High；更新 Go 1.26.12、`x/net` v0.64.0 与 `compress` v1.20.2 后构建 `m4-rc2`，新镜像及其余三个镜像的可修复非基础层 Critical/High 门禁均为 0。完整扫描仍记录基础层及未修复项，不能解释为整个镜像零漏洞。原始报告见 `output/m4/scout/20261223T153140Z/`，可追踪执行记录见 [M4 Docker Scout 扫描记录](M4_DOCKER_SCOUT_EXECUTION_2026-12-24.md)。
+已对独立 M4 正在运行的 API、Web、Simulator 与 Caddy 实际镜像 ID 完成 Docker Scout 门禁及完整扫描。旧 Caddy 镜像门禁发现 7 项 High；更新 Go 1.26.12、`x/net` v0.64.0 与 `compress` v1.20.2 后构建 `m4-rc2`，新镜像及其余三个镜像的可修复非基础层 Critical/High 门禁均为 0。完整扫描仍记录基础层及未修复项，不能解释为整个镜像零漏洞。原始报告见 `output/m4/scout/20261223T153140Z/`，可追踪执行记录见 [M4 Docker Scout 扫描记录](M4_READINESS_EVIDENCE.md)。
 
 Caddy 切换后 M4 其他常驻服务曾同时停止；使用原有数据卷恢复验证所需服务后，Web、API 和 Keycloak 三个 HTTPS 入口均返回 200。第二台设备上的客户与客服 OIDC 业务链路仍待验证。Python `orjson` 审计、参与者同意和完整准入仍未通过，**M4 保持 `PENDING`，现场 Release 未冻结**。
 
 ### M4 真实模型复验（2026-12-23）
 
-历史 M4 DeepSeek Smoke 13/20 的 7 条失败已定位到评测在宿主机运行、无法解析 Compose 内部 `simulator` 地址。评测改在 M4 Worker 容器内执行，冻结的 `week5_agent/v3` 复验得到 Fake 80/80、真实 DeepSeek 20/20，质量状态均为 `passed`；Simulator 工单和主库 ActionExecution 前后数量均未增加。详见 [M4 DeepSeek Smoke 执行记录](M4_DEEPSEEK_SMOKE_EXECUTION_2026-12-23.md)。
+历史 M4 DeepSeek Smoke 13/20 的 7 条失败已定位到评测在宿主机运行、无法解析 Compose 内部 `simulator` 地址。评测改在 M4 Worker 容器内执行，冻结的 `week5_agent/v3` 复验得到 Fake 80/80、真实 DeepSeek 20/20，质量状态均为 `passed`；Simulator 工单和主库 ActionExecution 前后数量均未增加。详见 [M4 DeepSeek Smoke 执行记录](M4_READINESS_EVIDENCE.md)。
 
 这完成了真实模型技术门禁的单独复验。当时 Python `orjson` 依赖审计、Docker Scout、第二台设备、参与者同意和完整准入脚本仍待完成；Docker Scout 的后续复验见上节。
 
 ### M4 历史阶段核查（2026-12-22）
 
-M4 独立 Compose 当前运行，Embedding 冷启动后为 healthy，主库位于 `20261102_0020`。只读核查确认 `pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot` 和 `conversation` 均为 0。当前仍处于 **M4 准入未通过、现场采样未开始**；完整安全门禁、M4 真实模型 Smoke、第二台设备链路和参与者同意均待完成。阶段判断、证据范围和下一步安排见 [M4 当前阶段与执行安排](M4_CURRENT_STAGE_AND_EXECUTION_PLAN.md)。
+M4 独立 Compose 当前运行，Embedding 冷启动后为 healthy，主库位于 `20261102_0020`。只读核查确认 `pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot` 和 `conversation` 均为 0。当前仍处于 **M4 准入未通过、现场采样未开始**；完整安全门禁、M4 真实模型 Smoke、第二台设备链路和参与者同意均待完成。阶段判断、证据范围和下一步安排见 [M4 当前阶段与执行安排](M4_PILOT_TASK_BOOK.md)。
 
 ### M4 准入修复进展（2026-12-18）
 
@@ -37,7 +37,7 @@ M4 独立 Compose 当前运行，Embedding 冷启动后为 healthy，主库位�
 - 已启动独立 `jayagent-marketassistant-m4` Compose，主库迁移至 `20261102_0020`；5 名匿名客户、30 张仿真订单重复 Seed 后内容哈希不变。
 - M4 独立库中的 `bge-m3-v11` 已完成 calibration 80/80、Gold 100/100、holdout 60/60，误答、旧版本、跨租户和 ACL 泄漏均为 0；索引覆盖率 100%，当前为 active。M3 历史环境的 v10 结论不变；M4 新库的 v10 因错误地将端到端延迟按数据库 500ms 门槛判定而被拒绝，保留审计记录。
 - 本地 HTTPS API 就绪、Keycloak OIDC 发现端点可访问；后端非集成 120 项、M4 专项 5 项、前端 2 项及构建通过。准入脚本的依赖审计发现 Python `orjson` 上游尚无修复版本，故**完整准入仍未通过**；客户端第二设备和真实 OIDC 业务链路仍待验证。
-- `pilot_release=0`、`pilot_participant=0`；参与者尚未同意，未冻结版本、未分配现场任务，现有技术测试不能算作试点会话。详见 `docs/M4_PILOT_ENVIRONMENT_EXECUTION.md`。
+- `pilot_release=0`、`pilot_participant=0`；参与者尚未同意，未冻结版本、未分配现场任务，现有技术测试不能算作试点会话。详见 [M4 准入证据汇编](M4_READINESS_EVIDENCE.md)。
 
 
 项目已经形成可重复启动、可故障演练、可浏览器验收的 M3 单机试点准入包，但还不能称为生产完成。

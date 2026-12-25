@@ -58,7 +58,7 @@ Copy-Item .env.m4-pilot.example .env.m4-pilot
 & .\scripts\verify_m4_readiness.ps1 -RunLiveDeepSeekSmoke
 ```
 
-入口为 `https://marketassistant.test`。启动脚本会 Seed 30 张冻结仿真订单、初始化 `bge-m3-v10`、轮换试点账号密码，并冻结 Git SHA、镜像摘要、模型、Prompt、政策、数据集与配置哈希。局域网客户端安装见 [M4 任务书](docs/M4_PILOT_TASK_BOOK.md)，隐私与留存见 [M4 数据说明](docs/M4_DATA_AND_PRIVACY.md)。`.env.m4-pilot` 和运行证据目录不会提交 Git。
+入口为 `https://marketassistant.test`。启动脚本会 Seed 30 张冻结仿真订单、初始化检索 Profile、轮换试点账号密码，并冻结 Git SHA、镜像摘要、模型、Prompt、政策、数据集与配置哈希。局域网客户端安装与当前准入顺序见 [M4 任务书](docs/M4_PILOT_TASK_BOOK.md)，历史验证见 [M4 准入证据汇编](docs/M4_READINESS_EVIDENCE.md)，隐私与留存见 [M4 数据说明](docs/M4_DATA_AND_PRIVACY.md)。`.env.m4-pilot` 和运行证据目录不会提交 Git。
 
 ### 快速本地开发
 
