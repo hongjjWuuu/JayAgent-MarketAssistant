@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from uuid import uuid4
 
 from app.agents.orchestrator import MarketOrchestrator
@@ -38,7 +39,10 @@ class AgentEvaluationService:
         results: list[EvaluationResult] = []
         for case in cases:
             message = str(case.input_data.get("message") or "")
-            task_id = f"eval_task_{case.evaluation_case_id}"
+            case_token = hashlib.sha256(
+                f"{run_id}:{case.evaluation_case_id}".encode()
+            ).hexdigest()[:32]
+            task_id = f"eval_task_{case_token}"
             auth = AuthContext(
                 tenant_id=tenant_id,
                 subject="customer_001",
@@ -50,17 +54,15 @@ class AgentEvaluationService:
             result = orchestrator.invoke(
                 auth,
                 message,
-                conversation_id=f"eval_conv_{case.evaluation_case_id}",
-                message_id=f"eval_msg_{case.evaluation_case_id}",
+                conversation_id=f"eval_conv_{case_token}",
+                message_id=f"eval_msg_{case_token}",
                 task_id=task_id,
             )
-            agent_run = next(
-                (
-                    item
-                    for item in self.repository.list_agent_runs(tenant_id)
-                    if item.task_id == task_id
-                ),
-                None,
+            agent_run_id = result.get("agent_run_id")
+            agent_run = (
+                self.repository.get_agent_run(str(agent_run_id), tenant_id)
+                if agent_run_id
+                else None
             )
             expected = case.expected
             checks = {

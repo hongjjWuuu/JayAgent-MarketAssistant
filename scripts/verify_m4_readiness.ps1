@@ -35,15 +35,7 @@ try {
     npm audit --audit-level=high
 } finally { Pop-Location }
 
-foreach ($serviceName in "api", "web", "simulator", "caddy") {
-    $containerId = (& docker @compose ps -q $serviceName).Trim()
-    if (-not $containerId) { throw "Cannot scan missing service image: $serviceName" }
-    $imageId = (& docker inspect --format '{{.Image}}' $containerId).Trim()
-    # Gate on actionable application-layer CVEs. A full non-blocking report is
-    # still emitted so unfixed base-image findings remain visible in evidence.
-    & docker scout cves --ignore-base --only-fixed --only-severity critical,high --exit-code $imageId
-    & docker scout cves --only-severity critical,high $imageId
-}
+& .\scripts\scan_m4_images.ps1
 
 $certificate = Resolve-Path "output\m4\caddy-root.crt"
 & curl.exe --fail --silent --show-error --ssl-no-revoke --cacert $certificate `
@@ -62,11 +54,9 @@ $env:DATABASE_URL = "postgresql+psycopg://market_agent:$($env:POSTGRES_PASSWORD)
 
 if ($RunLiveDeepSeekSmoke) {
     if (-not $env:LLM_API_KEY) { throw "LLM_API_KEY is required for the M4 live smoke" }
-    $env:EMBEDDING_PROVIDER = "openai_compatible"
-    $env:EMBEDDING_BASE_URL = "http://127.0.0.1:$($env:M4_EMBEDDING_PORT)"
-    $env:EMBEDDING_MODEL = "BAAI/bge-m3"
-    $env:EMBEDDING_DIMENSION = "1024"
-    & $python -m scripts.seed_week5_scenarios_v3
-    & $python -m scripts.run_week5_agent_evaluation --provider configured --split live_smoke --dataset-version v3
+    # The HTTP connector uses the Compose-only simulator hostname. The evaluator
+    # must execute in that network, even when this readiness entry point runs on Windows.
+    & docker @compose exec -T worker python -m scripts.seed_week5_scenarios_v3
+    & docker @compose exec -T worker python -m scripts.run_week5_agent_evaluation --provider configured --split live_smoke --dataset-version v3
 }
 Write-Host "M4 readiness verification passed." -ForegroundColor Green

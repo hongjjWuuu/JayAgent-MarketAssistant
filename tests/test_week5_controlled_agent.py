@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from app.agents.orchestrator import MarketOrchestrator
 from app.core.security import AuthContext
-from app.domain.models import CompensationProposal, EvaluationRun, utc_now
+from app.domain.models import CompensationProposal, EvaluationCase, EvaluationRun, utc_now
 from app.llm.provider import FakeLlmProvider, RequestUnderstanding
 from app.repositories.memory import InMemoryStore
 from app.schemas.api import ActionPlanCreate, PolicyCreate
@@ -171,3 +171,55 @@ def test_agent_evaluation_rejects_an_empty_frozen_dataset():
     assert completed.summary["case_count"] == 0
     assert completed.quality_status == "failed"
     assert "NO_EVALUATION_CASES" in completed.quality_failures
+
+
+def test_repeated_evaluation_runs_use_distinct_agent_run_ids():
+    store = InMemoryStore()
+    case = EvaluationCase(
+        evaluation_case_id="case_order",
+        tenant_id="tenant_demo",
+        dataset="repeatability_check",
+        dataset_version="v1",
+        name="order",
+        case_type="order",
+        input_data={"message": "查询 order_1001 的物流"},
+        expected={"intent": "order", "risk": "read_only", "result_kind": "order_fact"},
+    )
+    store.evaluation_cases[case.evaluation_case_id] = case
+    agent_runs = []
+    for run_id in ("eval_first", "eval_second"):
+        store.save_evaluation_run(
+            EvaluationRun(
+                evaluation_run_id=run_id,
+                tenant_id="tenant_demo",
+                dataset="repeatability_check",
+                dataset_version="v1",
+                config_snapshot={"provider": "fake", "split": "all"},
+            )
+        )
+        AgentEvaluationService(store).run("tenant_demo", run_id)
+        result = store.list_evaluation_results(run_id, "tenant_demo")[0]
+        assert result.passed
+        agent_run = store.get_agent_run(result.details["agent_run_id"], "tenant_demo")
+        assert agent_run is not None
+        agent_runs.append(agent_run)
+    assert agent_runs[0].task_id != agent_runs[1].task_id
+    assert agent_runs[0].conversation_id != agent_runs[1].conversation_id
+
+
+def test_graph_tool_failure_is_not_reported_as_llm_failure(monkeypatch, caplog):
+    store = InMemoryStore()
+    orchestrator = MarketOrchestrator(store, 0.015, llm=FakeLlmProvider())
+
+    def unavailable(*_args, **_kwargs):
+        raise ConnectionError("private connector detail")
+
+    monkeypatch.setattr(orchestrator.tools, "get_order", unavailable)
+    result = orchestrator.invoke(customer(), "查询 order_1001 的物流", task_id="task_graph_error")
+
+    assert result["kind"] == "handoff_recommended"
+    assert result["error_code"] == "AGENT_EXECUTION_ERROR"
+    assert store.get_agent_run(result["agent_run_id"], "tenant_demo") is not None
+    assert "origin=_query_order" in caplog.text
+    assert "error_type=ConnectionError" in caplog.text
+    assert "private connector detail" not in caplog.text

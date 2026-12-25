@@ -63,7 +63,7 @@ services:
       - ./deploy/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - m4-prometheus:/prometheus
   caddy:
-    image: jayagent-marketassistant-caddy:m4-rc1
+    image: jayagent-marketassistant-caddy:m4-rc2
     build:
       context: .
       dockerfile: deploy/caddy/Dockerfile.hardened

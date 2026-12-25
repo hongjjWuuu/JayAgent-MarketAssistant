@@ -1,6 +1,6 @@
 # M4 当前阶段与执行安排
 
-> 核查时间：2026-12-22（北京时间）
+> 核查时间：2026-12-24（北京时间）
 > 执行依据：[M4 试点任务书](M4_PILOT_TASK_BOOK.md)、[实施进度总账](IMPLEMENTATION_STATUS.md)
 > 当前判定：**M3 验收完成；M4 本机工程准备完成，准入未通过，现场采样未开始。**
 
@@ -8,19 +8,19 @@
 
 项目已有订单与物流查询、带政策版本和证据的回答、待确认售后建单、人工接管、租户隔离、OIDC、持久化 Worker、幂等写入及对账。M3 的技术验收已有记录。M4 使用独立 `jayagent-marketassistant-m4` Compose、高保真仿真数据和局域网 HTTPS，不把普通开发环境的会话计入试点。
 
-| 项目            | 当前证据                                                                                                                                                 | 判断                   |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| M4 服务         | 2026-12-22 只读核查：API、PostgreSQL、Redis、双 Worker、Web、Keycloak、Simulator、Prometheus、Caddy 均运行；Embedding 冷启动后为 healthy                                    | 本机环境可用于后续准入验证        |
-| 主库与试点事实       | Alembic `20261102_0020`；`pilot_release`、`pilot_participant`、`pilot_task_assignment`、`pilot_feedback`、`pilot_metric_snapshot`、`conversation` 均为 **0** | 没有未记录的现场试点结果         |
-| 仿真数据与检索       | 最近一次记录：5 名匿名客户、30 张订单；M4 独立库 `bge-m3-v11` active，三组质量集分别为 80/80、100/100、60/60                                                                        | 属于本机技术验证，不是参与者体验证据   |
-| Embedding 冷启动 | 2026-12-18 记录：M4 批量 4 两次冷启动分别 146 秒、124 秒，实际返回 1024 维向量；2026-12-22 容器健康状态为 healthy                                                                   | 冷启动可恢复；并发性能仍需现场观测    |
-| 后端与前端         | 最近一次记录：Ruff、后端非集成 120 项、M4 专项 5 项、前端 2 项及构建通过；`npm audit` 为 0                                                                                        | 这些结果不能替代完整准入复跑       |
-| Python 依赖审计   | 2026-12-18 `pip-audit` 报告 `orjson 3.13.0` 四项公告；本地安装链显示直接依赖它的是 `langgraph-sdk` 和 `langsmith`                                                          | 完整准入脚本在此停止；需重新核查修复状态 |
-| 镜像安全扫描        | 2026-12-18 Docker Scout 因未登录 Docker ID 未完成实际运行镜像扫描                                                                                                   | 发布门禁缺证据              |
-| 真实模型与第二设备     | M4 独立库的 DeepSeek Smoke 尚未运行；第二台设备的 HTTPS/OIDC 客户及客服链路尚无记录                                                                                            | 不具备冻结 Release 的技术证据  |
-| 参与者与现场样本      | 参与者尚未明确同意；Release、正式会话和反馈数均为 0                                                                                                                       | M4 状态保持 `PENDING`    |
+| 项目 | 当前证据 | 判断 |
+| --- | --- | --- |
+| M4 服务 | 2026-12-22 只读核查时主要服务运行且 Embedding 为 healthy；2026-12-24 部分容器停止后，已恢复 Web、API、PostgreSQL、Redis、Simulator、Keycloak，HTTPS 首页、API 就绪和 OIDC discovery 返回 200 | 本机恢复与冒烟通过；完整准入仍待复跑 |
+| 主库与试点事实 | Alembic `20261102_0020`；最近复核 `pilot_release=0`、`pilot_participant=0`，已有 1 条非正式会话 | 技术会话不得计入试点 |
+| 仿真数据与检索 | 最近一次记录：5 名匿名客户、30 张订单；M4 独立库 `bge-m3-v11` active，三组质量集分别为 80/80、100/100、60/60 | 属于本机技术验证 |
+| Embedding 冷启动 | 2026-12-18 两次冷启动分别为 146 秒、124 秒，实际返回 1024 维向量；2026-12-24 容器停止后的完整恢复尚未复验 | 需在完整准入中核实 |
+| 后端与前端 | 2026-12-23 Ruff、后端非集成 122 项通过；前端依赖修复分支记录 `npm audit` 为 0，完整回归仍待复跑 | 单项通过不能替代完整准入 |
+| Python 依赖审计 | 先前 `pip-audit` 报告 `orjson 3.13.0` 四项公告；2026-12-24 复验因代理超时未给出新结论 | 仍是完整准入阻断 |
+| 镜像安全扫描 | 2026-12-24 对实际 API、Web、Simulator、Caddy 镜像执行 Docker Scout；修复 Caddy 后四项阻断门禁均通过，完整发现另行留档 | 镜像扫描单项完成，正式 Release 前须按实际镜像复核 |
+| 真实模型与第二设备 | M4 Worker 完成 Fake 80/80、DeepSeek 20/20，错误业务写入 0；第二台设备 HTTPS/OIDC 客户及客服链路尚无记录 | 真实模型单项通过，第二设备仍缺证据 |
+| 参与者与现场样本 | 参与者尚未明确同意；Release、正式会话和反馈数均为 0 | M4 状态保持 `PENDING` |
 
-上述“最近一次记录”是历史验收结果；只有本节明确标为 2026-12-22 的项目来自本次只读核查。当前容器运行并不代表准入脚本已通过。
+历史结果保留原日期；真实模型复验见 [M4 DeepSeek Smoke 执行记录](M4_DEEPSEEK_SMOKE_EXECUTION_2026-12-23.md)，镜像扫描见 [M4 Docker Scout 执行记录](M4_DOCKER_SCOUT_EXECUTION_2026-12-24.md)。当前容器运行和单项通过均不代表准入脚本已完整通过。
 
 ## 2. 现在的阶段门槛
 
@@ -29,7 +29,8 @@ M3 单机准入：已完成
     ↓
 M4 本机环境与证据模型：已建立
     ↓
-M4 安全、真实模型、第二设备准入：待通过 ← 当前
+M4 真实模型单项：已复验通过
+M4 安全与第二设备准入：待通过 ← 当前
     ↓
 参与者同意、冻结 Release：待执行
     ↓
@@ -44,9 +45,9 @@ GO / NO-GO：PENDING
 
 ### A. 清除本机准入阻断
 
-1. 重新运行 `pip-audit`，确认公告及当前可修复版本。`orjson` 为传递依赖，应先核对 `langgraph-sdk`、`langsmith` 与项目实际调用，再选择兼容升级或移除未使用依赖。任何调整都需重建 API/Worker、执行 `pip check`、Ruff、后端与 M4 专项测试；安全审计仍报高危时保持阻断。
-2. 由试点负责人在 Docker Desktop 完成 Docker ID 登录，针对 M4 **实际运行**的 API、Web、Simulator、Caddy 镜像执行 `verify_m4_readiness.ps1` 内的 Scout 门禁，保存镜像摘要与扫描结论。
-3. 确认 Embedding 为 healthy 后执行 `& .\scripts\verify_m4_readiness.ps1 -RunLiveDeepSeekSmoke`。脚本需完整走过依赖审计、测试、镜像扫描、HTTPS、检索准备和 M4 独立库的真实 DeepSeek Smoke。保留命令退出码及脱敏结果。
+1. 重新运行 `pip-audit`，确认公告及上游正式修复版本。按当前确定的方案保留 LangGraph，仅接受上游正式修复；取得兼容版本后重建 API/Worker，并执行 `pip check`、Ruff、后端与 M4 专项测试。安全审计仍报高危时保持阻断。
+2. Docker ID 登录和四个实际运行镜像的 Scout 阻断扫描已有记录；正式冻结 Release 前，重新扫描当时实际运行的 API、Web、Simulator、Caddy 镜像，并核对镜像摘要与完整发现。
+3. 本次单独复验已使用 `& .\scripts\verify_m4_deepseek_smoke.ps1`。在其余阻断项解决后，再执行 `& .\scripts\verify_m4_readiness.ps1 -RunLiveDeepSeekSmoke`，取得依赖审计、测试、镜像扫描、HTTPS、检索准备和真实模型的一次完整通过记录。
 
 **完成条件：** 准入脚本一次完整通过，关键安全检查为零失败；M4 真实模型结果与 M4 数据库和 active Profile 关联。若失败，按第一个失败门禁修复并复跑，不以局部成功代替完整通过。
 

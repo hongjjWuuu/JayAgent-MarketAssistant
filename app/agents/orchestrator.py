@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 import time
+import traceback
 from datetime import timedelta
 from typing import Any, TypedDict
 from uuid import uuid4
@@ -20,6 +22,8 @@ from app.repositories.contracts import MarketRepository
 from app.services.policy_service import PolicyService
 from app.services.query_analyzer import analyze_query, extract_facts
 from app.tools.gateway import OrderLookupInput, ToolGateway
+
+logger = logging.getLogger(__name__)
 
 
 class AgentState(TypedDict, total=False):
@@ -190,7 +194,24 @@ class MarketOrchestrator:
             )
             result = state["result"]
         except Exception as error:  # noqa: BLE001 - graph boundary must degrade safely
-            error_code = self._llm_error_code(error)
+            frames = traceback.extract_tb(error.__traceback__)
+            origin = next(
+                (
+                    frame.name
+                    for frame in reversed(frames)
+                    if "/app/" in frame.filename.replace("\\", "/")
+                ),
+                "unknown",
+            )
+            logger.warning(
+                "agent.graph_failed request_id=%s task_id=%s origin=%s error_type=%s http_status=%s",
+                auth.request_id,
+                task_id,
+                origin,
+                type(error).__name__,
+                error.response.status_code if isinstance(error, httpx.HTTPStatusError) else None,
+            )
+            error_code = "AGENT_EXECUTION_ERROR"
             if isinstance(error, RuntimeError) and "BUDGET" in str(error):
                 error_code = "AGENT_BUDGET_EXCEEDED"
                 safe_result = self._budget_result()
@@ -200,6 +221,7 @@ class MarketOrchestrator:
                     "reply": "当前自动处理服务暂时不可用，我没有执行任何业务写操作。建议稍后重试或转人工处理。",
                     "error_code": error_code,
                 }
+            safe_result["agent_run_id"] = agent_run_id
             state = {
                 **initial,
                 "intent": "unsupported",
